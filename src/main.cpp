@@ -71,6 +71,28 @@ int main(int argc, char* argv[]) {
         // Quando o backtracking estiver pronto, declare-o em grafo.hpp com
         // a mesma assinatura de forca_bruta e troque nullptr por backtracking.
         Resultado resultado_bt = executar(G, problema, nullptr);
+        Resultado resultado_bt;
+        resultado_bt.disponivel = true;
+        resultado_bt.excedido = false;
+        resultado_bt.nos_explorados = 0;
+
+        // executa o backtracking e mede o tempo
+        inicio = chrono::steady_clock::now();
+
+        resultado_bt.vertices = backtracking(
+            G,
+            resultado_bt.nos_explorados,
+            resultado_bt.excedido
+        );
+
+        fim = chrono::steady_clock::now();
+
+        resultado_bt.tempo_ms =
+            chrono::duration<double, milli>(fim - inicio).count();
+
+        resultado_bt.valido =
+            !resultado_bt.excedido &&
+            eh_independente(G, resultado_bt.vertices);
 
         imprimir_resultados(resultado_fb, resultado_bt);
     }

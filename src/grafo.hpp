@@ -34,6 +34,7 @@ std::vector<int> forca_bruta(
 );
 
 typedef std::vector<int> (*ResolvedorCI)(
+std::vector<int> backtracking(
     const Grafo& G,
     unsigned long long& nos_explorados,
     bool& excedido
