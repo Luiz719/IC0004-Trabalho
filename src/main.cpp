@@ -55,13 +55,28 @@ int main(int argc, char* argv[]) {
             !resultado_fb.excedido &&
             eh_independente(G, resultado_fb.vertices);
 
-        // Backtracking (ainda nao implementado)
         Resultado resultado_bt;
-        resultado_bt.disponivel = false;
+        resultado_bt.disponivel = true;
         resultado_bt.excedido = false;
-        resultado_bt.valido = false;
         resultado_bt.nos_explorados = 0;
-        resultado_bt.tempo_ms = 0;
+
+        // executa o backtracking e mede o tempo
+        inicio = chrono::steady_clock::now();
+
+        resultado_bt.vertices = backtracking(
+            G,
+            resultado_bt.nos_explorados,
+            resultado_bt.excedido
+        );
+
+        fim = chrono::steady_clock::now();
+
+        resultado_bt.tempo_ms =
+            chrono::duration<double, milli>(fim - inicio).count();
+
+        resultado_bt.valido =
+            !resultado_bt.excedido &&
+            eh_independente(G, resultado_bt.vertices);
 
         imprimir_resultados(resultado_fb, resultado_bt);
     }

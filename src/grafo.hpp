@@ -33,6 +33,12 @@ std::vector<int> forca_bruta(
     bool& excedido
 );
 
+std::vector<int> backtracking(
+    const Grafo& G,
+    unsigned long long& nos_explorados,
+    bool& excedido
+);
+
 struct Resultado {
     std::vector<int> vertices;
     bool valido;
