@@ -8,6 +8,46 @@
 
 using namespace std;
 
+static Resultado executar(
+    const Grafo& G,
+    const string& problema,
+    ResolvedorCI resolver_ci
+) {
+    Resultado R;
+    R.disponivel = (resolver_ci != nullptr);
+    R.excedido = false;
+    R.valido = false;
+    R.nos_explorados = 0;
+    R.tempo_ms = 0;
+
+    if (!R.disponivel) {
+        return R;
+    }
+
+    auto inicio = chrono::steady_clock::now();
+
+    if (problema == "ci") {
+        R.vertices = resolver_ci(G, R.nos_explorados, R.excedido);
+    }
+    else if (problema == "cv") {
+        R.vertices = cobertura_minima(G, resolver_ci, R.nos_explorados, R.excedido);
+    }
+    else {
+        R.vertices = clique_maxima(G, resolver_ci, R.nos_explorados, R.excedido);
+    }
+
+    auto fim = chrono::steady_clock::now();
+    R.tempo_ms = chrono::duration<double, milli>(fim - inicio).count();
+
+    if (!R.excedido) {
+        if (problema == "ci")      R.valido = eh_independente(G, R.vertices);
+        else if (problema == "cv") R.valido = eh_cobertura(G, R.vertices);
+        else                       R.valido = eh_clique(G, R.vertices);
+    }
+
+    return R;
+}
+
 int main(int argc, char* argv[]) {
     if (argc != 3) {
         cerr << "Uso: programa <arquivo> <problema>\n";
@@ -23,45 +63,14 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Por enquanto, somente Conjunto Independente esta implementado
-    if (problema != "ci") {
-        cerr << "Este problema ainda nao foi implementado.\n";
-        return 1;
-    }
-
     try {
         Grafo G = ler_grafo(caminho);
 
-        Resultado resultado_fb;
-        resultado_fb.disponivel = true;
-        resultado_fb.excedido = false;
-        resultado_fb.nos_explorados = 0;
+        Resultado resultado_fb = executar(G, problema, forca_bruta);
 
-        // Executa a forca bruta e mede o tempo
-        auto inicio = chrono::steady_clock::now();
-
-        resultado_fb.vertices = forca_bruta(
-            G,
-            resultado_fb.nos_explorados,
-            resultado_fb.excedido
-        );
-
-        auto fim = chrono::steady_clock::now();
-
-        resultado_fb.tempo_ms =
-            chrono::duration<double, milli>(fim - inicio).count();
-
-        resultado_fb.valido =
-            !resultado_fb.excedido &&
-            eh_independente(G, resultado_fb.vertices);
-
-        // Backtracking (ainda nao implementado)
-        Resultado resultado_bt;
-        resultado_bt.disponivel = false;
-        resultado_bt.excedido = false;
-        resultado_bt.valido = false;
-        resultado_bt.nos_explorados = 0;
-        resultado_bt.tempo_ms = 0;
+        // Quando o backtracking estiver pronto, declare-o em grafo.hpp com
+        // a mesma assinatura de forca_bruta e troque nullptr por backtracking.
+        Resultado resultado_bt = executar(G, problema, nullptr);
 
         imprimir_resultados(resultado_fb, resultado_bt);
     }

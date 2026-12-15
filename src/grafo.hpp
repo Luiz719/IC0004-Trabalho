@@ -33,6 +33,26 @@ std::vector<int> forca_bruta(
     bool& excedido
 );
 
+typedef std::vector<int> (*ResolvedorCI)(
+    const Grafo& G,
+    unsigned long long& nos_explorados,
+    bool& excedido
+);
+
+std::vector<int> cobertura_minima(
+    const Grafo& G,
+    ResolvedorCI resolver_ci,
+    unsigned long long& nos_explorados,
+    bool& excedido
+);
+
+std::vector<int> clique_maxima(
+    const Grafo& G,
+    ResolvedorCI resolver_ci,
+    unsigned long long& nos_explorados,
+    bool& excedido
+);
+
 struct Resultado {
     std::vector<int> vertices;
     bool valido;
