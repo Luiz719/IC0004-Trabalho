@@ -16,32 +16,29 @@ Implementação de algoritmos para os problemas de Conjunto Independente Máximo
 ic0004-trabalho/
 │
 ├── instancias/
-│   ├── gabarito_publico.json
-│   ├── g_n10_p01_1.txt
-│   ├── g_n10_p03_1.txt
-│   ├── ...
-│   └── predio_exemplo.txt
+│   └── ...
 │
 ├── src/
-│   ├── conjunto_independente.py
-│   ├── grafo.py
-│   ├── main.py
-│   ├── output.py
-│   ├── reducoes.py
-│   └── verificadores.py
+│   ├── conjunto_independente.cpp
+│   ├── grafo.cpp
+│   ├── grafo.hpp
+│   ├── main.cpp
+│   ├── output.cpp
+│   ├── reducoes.cpp
+│   └── verificadores.cpp
 │
-├── testar_grafo.py
+├── .gitignore
 └── README.md
 ```
 
 ## 3. Requisitos
 
-- Python 3.
+- Compilador C++ com suporte ao C++11 ou superior (ex.: g++).
 - Nenhuma biblioteca externa.
 
 ## 4. Representação do grafo
 
-O módulo `grafo.py` implementa a classe `Grafo`, utilizando matriz e lista de adjacência.
+Os arquivos `grafo.hpp` e `grafo.cpp` implementam a classe `Grafo`, utilizando matriz e lista de adjacência.
 
 Principais operações:
 
@@ -53,12 +50,54 @@ Principais operações:
 | `ler_grafo(caminho)` | Lê um grafo de um arquivo. |
 | `complemento(G)` | Constrói o complemento de um grafo. |
 
-### Como executar
+### Como testar
 
-Para testar a leitura das instâncias e a construção dos complementos:
+Para testar a leitura das instâncias, a construção dos complementos e a impressão da matriz e da lista de adjacência, compile e execute `grafo.cpp` na raiz do projeto.
+
+**Windows:**
+
+```powershell
+New-Item -ItemType Directory -Force build
+g++ -DTESTE_GRAFO -O2 src/grafo.cpp -o build/testar_grafo.exe
+.\build\testar_grafo.exe
+```
+
+**Linux:**
 
 ```bash
-python testar_grafo.py
+mkdir -p build
+g++ -DTESTE_GRAFO -O2 src/grafo.cpp -o build/testar_grafo
+./build/testar_grafo
 ```
 
 ## 5. Verificadores
+
+O arquivo `src/verificadores.cpp` implementa três funções para verificar se um conjunto de vértices satisfaz as propriedades dos problemas:
+
+| Função | Verificação |
+|---|---|
+| `eh_independente(G, S)` | Nenhum par de vértices de S possui aresta entre si. |
+| `eh_cobertura(G, C)` | Toda aresta de G possui pelo menos uma extremidade em C. |
+| `eh_clique(G, K)` | Todos os pares de vértices de K possuem aresta entre si. |
+
+As funções retornam `true` quando o conjunto é válido e `false` caso contrário.
+
+### Como testar
+
+Para testar o funcionamento dos três verificadores, compile e execute `verificadores.cpp` na raiz do projeto.
+
+**Windows:**
+
+```powershell
+New-Item -ItemType Directory -Force build
+g++ -DTESTE_VERIFICADORES -O2 src/grafo.cpp src/verificadores.cpp -o build/testar_verificadores.exe
+.\build\testar_verificadores.exe
+```
+
+**Linux:**
+
+```bash
+mkdir -p build
+g++ -DTESTE_VERIFICADORES -O2 src/grafo.cpp src/verificadores.cpp -o build/testar_verificadores
+./build/testar_verificadores
+```
