@@ -18,9 +18,33 @@ public:
 };
 
 Grafo ler_grafo(const std::string& caminho);
+
 Grafo complemento(const Grafo& G);
+
 bool eh_independente(const Grafo& G, const std::vector<int>& S);
+
 bool eh_cobertura(const Grafo& G, const std::vector<int>& C);
+
 bool eh_clique(const Grafo& G, const std::vector<int>& K);
+
+std::vector<int> forca_bruta(
+    const Grafo& G,
+    unsigned long long& nos_explorados,
+    bool& excedido
+);
+
+struct Resultado {
+    std::vector<int> vertices;
+    bool valido;
+    unsigned long long nos_explorados;
+    double tempo_ms;
+    bool excedido;
+    bool disponivel;
+};
+
+void imprimir_resultados(
+    const Resultado& forca_bruta,
+    const Resultado& backtracking
+);
 
 #endif

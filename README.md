@@ -38,21 +38,9 @@ ic0004-trabalho/
 
 ## 4. Representação do grafo
 
-Os arquivos `grafo.hpp` e `grafo.cpp` implementam a classe `Grafo`, utilizando matriz e lista de adjacência.
+Os arquivos `grafo.hpp` e `grafo.cpp` implementam a estrutura do grafo, utilizando matriz e lista de adjacência, além da leitura de arquivos e construção do complemento.
 
-Principais operações:
-
-| Função | Descrição |
-|---|---|
-| `Grafo(n)` | Cria um grafo com `n` vértices. |
-| `adicionar_aresta(u, v)` | Adiciona uma aresta. |
-| `tem_aresta(u, v)` | Verifica a existência de uma aresta. |
-| `ler_grafo(caminho)` | Lê um grafo de um arquivo. |
-| `complemento(G)` | Constrói o complemento de um grafo. |
-
-### Como testar
-
-Para testar a leitura das instâncias, a construção dos complementos e a impressão da matriz e da lista de adjacência, compile e execute `grafo.cpp` na raiz do projeto.
+### Como testar separadamente
 
 **Windows:**
 
@@ -72,19 +60,9 @@ g++ -DTESTE_GRAFO -O2 src/grafo.cpp -o build/testar_grafo
 
 ## 5. Verificadores
 
-O arquivo `src/verificadores.cpp` implementa três funções para verificar se um conjunto de vértices satisfaz as propriedades dos problemas:
+O arquivo `src/verificadores.cpp` implementa as funções `eh_independente`, `eh_cobertura` e `eh_clique`, utilizadas para verificar a validade dos conjuntos de vértices.
 
-| Função | Verificação |
-|---|---|
-| `eh_independente(G, S)` | Nenhum par de vértices de S possui aresta entre si. |
-| `eh_cobertura(G, C)` | Toda aresta de G possui pelo menos uma extremidade em C. |
-| `eh_clique(G, K)` | Todos os pares de vértices de K possuem aresta entre si. |
-
-As funções retornam `true` quando o conjunto é válido e `false` caso contrário.
-
-### Como testar
-
-Para testar o funcionamento dos três verificadores, compile e execute `verificadores.cpp` na raiz do projeto.
+### Como testar separadamente
 
 **Windows:**
 
@@ -101,3 +79,55 @@ mkdir -p build
 g++ -DTESTE_VERIFICADORES -O2 src/grafo.cpp src/verificadores.cpp -o build/testar_verificadores
 ./build/testar_verificadores
 ```
+
+## 6. Resolvedor de Conjunto Independente Máximo
+
+O arquivo `src/conjunto_independente.cpp` implementa os algoritmos de força bruta e backtracking com poda para encontrar um conjunto independente máximo.
+
+## 7. Reduções
+
+O arquivo `src/reducoes.cpp` implementa as transformações da Cobertura de Vértices Mínima e da Clique Máxima para o problema de Conjunto Independente Máximo.
+
+## 8. Execução do programa
+
+O arquivo `src/main.cpp` coordena a execução do programa, recebendo o arquivo de entrada e o problema desejado. O arquivo `src/output.cpp` organiza a apresentação dos resultados no formato de tabela exigido.
+
+O programa recebe o caminho do arquivo e o identificador do problema:
+
+```text
+programa <arquivo> <problema>
+```
+
+Os identificadores são `ci`, `cv` e `clique`.
+
+### Compilação
+
+**Windows:**
+
+```powershell
+New-Item -ItemType Directory -Force build
+g++ -std=c++11 -O2 src/grafo.cpp src/verificadores.cpp src/conjunto_independente.cpp src/reducoes.cpp src/output.cpp src/main.cpp -o build/programa.exe
+```
+
+**Linux:**
+
+```bash
+mkdir -p build
+g++ -std=c++11 -O2 src/grafo.cpp src/verificadores.cpp src/conjunto_independente.cpp src/reducoes.cpp src/output.cpp src/main.cpp -o build/programa
+```
+
+### Exemplo de execução
+
+**Windows:**
+
+```powershell
+.\build\programa.exe instancias/predio_exemplo.txt ci
+```
+
+**Linux:**
+
+```bash
+./build/programa instancias/predio_exemplo.txt ci
+```
+
+A saída apresenta o tamanho da solução, os vértices selecionados, sua validade, o número de nós explorados e o tempo de execução de cada método.
