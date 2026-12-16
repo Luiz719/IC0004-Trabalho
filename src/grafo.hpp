@@ -33,23 +33,8 @@ std::vector<int> forca_bruta(
     bool& excedido
 );
 
-typedef std::vector<int> (*ResolvedorCI)(
 std::vector<int> backtracking(
     const Grafo& G,
-    unsigned long long& nos_explorados,
-    bool& excedido
-);
-
-std::vector<int> cobertura_minima(
-    const Grafo& G,
-    ResolvedorCI resolver_ci,
-    unsigned long long& nos_explorados,
-    bool& excedido
-);
-
-std::vector<int> clique_maxima(
-    const Grafo& G,
-    ResolvedorCI resolver_ci,
     unsigned long long& nos_explorados,
     bool& excedido
 );
@@ -62,6 +47,12 @@ struct Resultado {
     bool excedido;
     bool disponivel;
 };
+
+Resultado conjunto_independente_maximo(const Grafo& G, bool usar_backtracking);
+
+Resultado cobertura_minima(const Grafo& G, bool usar_backtracking);
+
+Resultado clique_maxima(const Grafo& G, bool usar_backtracking);
 
 void imprimir_resultados(
     const Resultado& forca_bruta,
