@@ -7,7 +7,6 @@
 
 using namespace std;
 
-// Converte os vertices para o formato exigido na saida
 static string formatar_vertices(const vector<int>& vertices) {
     if (vertices.empty()) {
         return "-";
@@ -26,7 +25,6 @@ static string formatar_vertices(const vector<int>& vertices) {
     return resultado;
 }
 
-// Imprime os dados de um metodo
 static void imprimir_coluna(const Resultado& R, const string& campo) {
     if (!R.disponivel) {
         cout << "-";

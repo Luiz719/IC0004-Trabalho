@@ -7,7 +7,6 @@
 
 using namespace std;
 
-// Forca bruta para encontrar o conjunto independente maximo
 vector<int> forca_bruta(
     const Grafo& G,
     unsigned long long& nos_explorados,
@@ -30,7 +29,6 @@ vector<int> forca_bruta(
             break;
         }
 
-        // Constroi o subconjunto representado pelos bits
         vector<int> S;
 
         for (int i = 0; i < G.n; i++) {
@@ -41,12 +39,10 @@ vector<int> forca_bruta(
 
         nos_explorados++;
 
-        // Verifica se o subconjunto e independente
         if (S.size() > melhor.size() && eh_independente(G, S)) {
             melhor = S;
         }
 
-        // Incrementa o contador binario
         int i = 0;
 
         while (i < G.n && bits[i]) {
@@ -61,7 +57,6 @@ vector<int> forca_bruta(
         }
     }
 
-    // Verifica novamente o tempo antes de retornar
     if (chrono::steady_clock::now() - inicio >= limite) {
         excedido = true;
     }
@@ -79,7 +74,6 @@ static unsigned long long nos;
 static bool tempo_excedido;
 static chrono::steady_clock::time_point inicio_bt;
 
-// conta os vizinhos de v que ainda estao disponives
 static int grau_disponivel(int v) {
     int grau = 0;
 
@@ -92,7 +86,6 @@ static int grau_disponivel(int v) {
     return grau;
 }
 
-// procura um vertice disponivel com grau 0 ou 1
 static int buscar_vertice_grau_0_e_1() {
     for (int u = 0; u < grafo_bt->n; u++) {
         if (disponivel[u] && grau_disponivel(u) <= 1) {
@@ -103,7 +96,6 @@ static int buscar_vertice_grau_0_e_1() {
     return -1;
 }
 
-// escolhe o vertice disponivel com mais vizinhos disponiveis
 static int buscar_vertice_maior_grau() {
     int v = -1;
     int maior_grau = -1;
@@ -122,7 +114,6 @@ static int buscar_vertice_maior_grau() {
     return v;
 }
 
-// vertices com grau 0 ou 1 entram direto na solucao e o vizinho do vertice de grau 1 fica indisponivel
 static vector<int> incluir_vertices_grau_0_e_1() {
     vector<int> bloqueados_grau_0_e_1;
     int u = buscar_vertice_grau_0_e_1();
@@ -147,7 +138,6 @@ static vector<int> incluir_vertices_grau_0_e_1() {
     return bloqueados_grau_0_e_1;
 }
 
-// devolve a solucao parcial e os vertices bloqueados ao estado anterior a inclusao dos vertices de grau 0 e 1
 static void desfazer_grau_0_e_1(int tamanho_antes, const vector<int>& bloqueados_grau_0_e_1) {
     solucao_parcial.resize(tamanho_antes);
 
@@ -173,13 +163,11 @@ static void backtrack() {
     int tamanho_antes = (int)solucao_parcial.size();
     vector<int> bloqueados_grau_0_e_1 = incluir_vertices_grau_0_e_1();
 
-    // poda: mesmo usando todos os disponiveis, o ramo nao supera a melhor solucao
     if ((int)solucao_parcial.size() + qtd_disponiveis <= (int)melhor_solucao.size()) {
         desfazer_grau_0_e_1(tamanho_antes, bloqueados_grau_0_e_1);
         return;
     }
 
-    // caso base: todos os vertices deste ramo ja foram decididos
     if (qtd_disponiveis == 0) {
         if (solucao_parcial.size() > melhor_solucao.size()) {
             melhor_solucao = solucao_parcial;
@@ -191,7 +179,6 @@ static void backtrack() {
 
     int v = buscar_vertice_maior_grau();
 
-    // ramo 1: v entra na solucao, entao v e seus vizinhso ficam indisponiveis
     vector<int> bloqueados;
     bloqueados.push_back(v);
 
@@ -218,7 +205,6 @@ static void backtrack() {
 
     qtd_disponiveis += (int)bloqueados.size();
 
-    // ramo 2: v nao entra na solucao, entao somente v fica indisponivel
     disponivel[v] = false;
     qtd_disponiveis--;
 
@@ -230,7 +216,6 @@ static void backtrack() {
     desfazer_grau_0_e_1(tamanho_antes, bloqueados_grau_0_e_1);
 }
 
-// backtracking com poda para encontrar o conjunto independente maximo
 vector<int> backtracking(
     const Grafo& G,
     unsigned long long& nos_explorados,

@@ -40,45 +40,9 @@ ic0004-trabalho/
 
 Os arquivos `grafo.hpp` e `grafo.cpp` implementam a estrutura do grafo, utilizando matriz e lista de adjacência, além da leitura de arquivos e construção do complemento.
 
-### Como testar separadamente
-
-**Windows:**
-
-```powershell
-New-Item -ItemType Directory -Force build
-g++ -DTESTE_GRAFO -O2 src/grafo.cpp -o build/testar_grafo.exe
-.\build\testar_grafo.exe
-```
-
-**Linux:**
-
-```bash
-mkdir -p build
-g++ -DTESTE_GRAFO -O2 src/grafo.cpp -o build/testar_grafo
-./build/testar_grafo
-```
-
 ## 5. Verificadores
 
 O arquivo `src/verificadores.cpp` implementa as funções `eh_independente`, `eh_cobertura` e `eh_clique`, utilizadas para verificar a validade dos conjuntos de vértices.
-
-### Como testar separadamente
-
-**Windows:**
-
-```powershell
-New-Item -ItemType Directory -Force build
-g++ -DTESTE_VERIFICADORES -O2 src/grafo.cpp src/verificadores.cpp -o build/testar_verificadores.exe
-.\build\testar_verificadores.exe
-```
-
-**Linux:**
-
-```bash
-mkdir -p build
-g++ -DTESTE_VERIFICADORES -O2 src/grafo.cpp src/verificadores.cpp -o build/testar_verificadores
-./build/testar_verificadores
-```
 
 ## 6. Resolvedor de Conjunto Independente Máximo
 
