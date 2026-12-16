@@ -70,7 +70,6 @@ vector<int> forca_bruta(
 }
 
 
-// estado global do backtracking
 static const Grafo* grafo_bt;
 static vector<bool> disponivel;
 static int qtd_disponiveis;
@@ -93,33 +92,19 @@ static int grau_disponivel(int v) {
     return grau;
 }
 
-static void backtrack() {
-    if (tempo_excedido) {
-        return;
-    }
-
-    nos++;
-
-    if (chrono::steady_clock::now() - inicio_bt >= chrono::seconds(60)) {
-        tempo_excedido = true;
-        return;
-    }
-
-    // poda: mesmo usando todos os disponiveis, o ramo nao supera a melhor solucao
-    if ((int)solucao_parcial.size() + qtd_disponiveis <= (int)melhor_solucao.size()) {
-        return;
-    }
-
-    // caso base: todos os vertices deste ramo ja foram decididos
-    if (qtd_disponiveis == 0) {
-        if (solucao_parcial.size() > melhor_solucao.size()) {
-            melhor_solucao = solucao_parcial;
+// procura um vertice disponivel com grau 0 ou 1
+static int buscar_vertice_grau_0_e_1() {
+    for (int u = 0; u < grafo_bt->n; u++) {
+        if (disponivel[u] && grau_disponivel(u) <= 1) {
+            return u;
         }
-
-        return;
     }
 
-    // escolhe o vertice disponivel com mais vizinhos disponiveis
+    return -1;
+}
+
+// escolhe o vertice disponivel com mais vizinhos disponiveis
+static int buscar_vertice_maior_grau() {
     int v = -1;
     int maior_grau = -1;
 
@@ -133,6 +118,78 @@ static void backtrack() {
             }
         }
     }
+
+    return v;
+}
+
+// vertices com grau 0 ou 1 entram direto na solucao e o vizinho do vertice de grau 1 fica indisponivel
+static vector<int> incluir_vertices_grau_0_e_1() {
+    vector<int> bloqueados_grau_0_e_1;
+    int u = buscar_vertice_grau_0_e_1();
+
+    while (u != -1) {
+        disponivel[u] = false;
+        bloqueados_grau_0_e_1.push_back(u);
+        solucao_parcial.push_back(u);
+
+        for (int w : grafo_bt->lista[u]) {
+            if (disponivel[w]) {
+                disponivel[w] = false;
+                bloqueados_grau_0_e_1.push_back(w);
+            }
+        }
+
+        u = buscar_vertice_grau_0_e_1();
+    }
+
+    qtd_disponiveis -= (int)bloqueados_grau_0_e_1.size();
+
+    return bloqueados_grau_0_e_1;
+}
+
+// devolve a solucao parcial e os vertices bloqueados ao estado anterior a inclusao dos vertices de grau 0 e 1
+static void desfazer_grau_0_e_1(int tamanho_antes, const vector<int>& bloqueados_grau_0_e_1) {
+    solucao_parcial.resize(tamanho_antes);
+
+    for (int u : bloqueados_grau_0_e_1) {
+        disponivel[u] = true;
+    }
+
+    qtd_disponiveis += (int)bloqueados_grau_0_e_1.size();
+}
+
+static void backtrack() {
+    if (tempo_excedido) {
+        return;
+    }
+
+    nos++;
+
+    if (chrono::steady_clock::now() - inicio_bt >= chrono::seconds(60)) {
+        tempo_excedido = true;
+        return;
+    }
+
+    int tamanho_antes = (int)solucao_parcial.size();
+    vector<int> bloqueados_grau_0_e_1 = incluir_vertices_grau_0_e_1();
+
+    // poda: mesmo usando todos os disponiveis, o ramo nao supera a melhor solucao
+    if ((int)solucao_parcial.size() + qtd_disponiveis <= (int)melhor_solucao.size()) {
+        desfazer_grau_0_e_1(tamanho_antes, bloqueados_grau_0_e_1);
+        return;
+    }
+
+    // caso base: todos os vertices deste ramo ja foram decididos
+    if (qtd_disponiveis == 0) {
+        if (solucao_parcial.size() > melhor_solucao.size()) {
+            melhor_solucao = solucao_parcial;
+        }
+
+        desfazer_grau_0_e_1(tamanho_antes, bloqueados_grau_0_e_1);
+        return;
+    }
+
+    int v = buscar_vertice_maior_grau();
 
     // ramo 1: v entra na solucao, entao v e seus vizinhso ficam indisponiveis
     vector<int> bloqueados;
@@ -169,6 +226,8 @@ static void backtrack() {
 
     disponivel[v] = true;
     qtd_disponiveis++;
+
+    desfazer_grau_0_e_1(tamanho_antes, bloqueados_grau_0_e_1);
 }
 
 // backtracking com poda para encontrar o conjunto independente maximo
